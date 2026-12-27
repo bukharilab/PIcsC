@@ -1,79 +1,67 @@
-# PICSC: Correcting Partitioning-Induced Covariate Shift
+<p align="center"><img src="logo.svg" alt="PIcsC — Bukhari Lab" width="640"></p>
+<h2 align="center">Partitioning-Induced Covariate Shift Correction</h2>
+<p align="center"><strong>Behraj Khan · Behroz Mirza · Syed Ahmad Chan Bukhari · Tahir Qasim Syed</strong></p>
+<p align="center"><a href="https://arxiv.org/abs/2607.25441"><img src="https://img.shields.io/badge/arXiv-2607.25441-B31B1B?style=for-the-badge" alt="Paper"></a> <a href="https://arxiv.org/pdf/2607.25441"><img src="https://img.shields.io/badge/Read-PDF-6D67BE?style=for-the-badge" alt="PDF"></a> <a href="https://bukharilab.org/"><img src="https://img.shields.io/badge/Bukhari_Lab-Website-C79A36?style=for-the-badge" alt="Lab"></a></p>
 
-Official implementation of **PICSC** (*Partitioning-Induced Covariate Shift Correction*), a Fisher-information-based regularization framework that detects and corrects covariate shift induced by data partitioning — whether across **batches/folds** of a centrally held dataset, or across **federated clients/nodes** where data is natively non-colocated.
+## Why partitioning matters
 
-> Data distributions are rarely stationary. PICSC continually re-estimates and corrects for the shift introduced by how data is partitioned, rather than assuming the distribution used at the start of training still holds.
+Even when the underlying data population is stationary, splitting it into small training batches, cross-validation folds or decentralized clients can change effective input distributions. PIcsC uses Fisher-information-based regularization to detect and mitigate this mismatch during training, reducing partition-induced degradation without sharing raw data between clients.
 
-## Overview
+### One principle, two settings
 
-Fragmenting a dataset for cross-validation, or training across distributed clients, induces a measurable covariate shift even when the underlying population is stationary. PICSC quantifies this shift using the Fisher Information Matrix (FIM), via a Cramér–Rao-anchored approximation, and adds it as a regularization term during training. The same estimator applies unmodified to both instantiations:
+~~~mermaid
+flowchart LR
+ P[Data partitions] --> F[Partition-local Fisher information]
+ R[Reference distribution] --> F
+ F --> A{Setting}
+ A --> B[Batch / fold: all-pairs penalty]
+ A --> C[Client / node: conditional Fisher–KL trigger]
+ B --> D[Regularized optimization]
+ C --> D
+ D --> E[Evaluate across partitions]
+~~~
 
-- **Batch/fold instantiation** — an unconditional, all-pairs penalty (`Algorithm 1`) suited to small, bounded partition counts.
-- **Client/node instantiation** — a conditional detection-and-adaptation mechanism (`Algorithm 2`) that triggers correction only when a composite Fisher–KL signal exceeds a calibrated threshold, giving constant memory and communication cost per client.
+- **Centralized batches and cross-validation folds:** a Fisher-based all-pairs regularization penalty (Algorithm 1).
+- **Distributed or federated learning:** a composite Fisher–KL detection signal activates adaptation when a calibrated threshold is exceeded (Algorithm 2).
 
-Only fragment-local gradient statistics are required — never raw data — making the method directly compatible with federated privacy constraints.
+The method uses partition-local gradient statistics, not raw records. This is compatible with distributed learning, but does not by itself establish a formal privacy guarantee.
 
-## Repository structure
+## Study results at a glance
 
-```
-.
-├── picsc/                  # Core method: FIM estimation, penalty, conditional trigger
-├── baselines/               # IW, IWCV, KMM, DIW, FedAvg, FedProx, SCAFFOLD
-├── configs/                 # Experiment configs (batch/fold, k-fold, federated)
-├── datasets/                 # Dataset loaders and partitioning utilities
-├── experiments/              # Scripts reproducing paper tables (E1–E6)
-├── results/                  # Logged outputs, checkpoints
-└── requirements.txt
-```
+| Setting | Reported result in the public preprint |
+|---|---|
+| Evaluation scope | Over 40 datasets under natural and synthetic covariate shift |
+| Fragmented batch training | More than 20% reduction in fragmentation-induced performance degradation |
+| Fragmented folds | More than 25% reduction in fragmentation-induced performance degradation |
+| Federated learning | 3–5 percentage point improvement over FedAvg, FedProx and SCAFFOLD on seven benchmarks |
 
-## Installation
+All figures are as reported in the preprint, limited to its experimental configurations; they are not a guarantee under every distribution shift.
 
-```bash
-git clone https://github.com/<your-org>/picsc.git
-cd picsc
-pip install -r requirements.txt
-```
+## Code and reproducibility
 
-Requires Python ≥3.9 and TensorFlow 2.11.
+Current public repository files include [Cross_Validation_&_C3.ipynb](Cross_Validation_%26_C3.ipynb), a research notebook, and this project documentation. Inspect the notebook's imports, data access and execution requirements before running it. The paper outlines the full method and evaluation settings; the modular scripts and dependency files described in earlier documentation are not present in the current public tree. Additional release artifacts should be linked here when available. No model weights, full experiment outputs or dataset files are asserted to have been released.
 
-## Usage
+To clone the currently available materials:
 
-**Batch/fold correction:**
-```bash
-python experiments/run_batchwise.py --dataset cifar10 --num_batches 10 --lambda 0.1
-```
-
-**k-fold correction:**
-```bash
-python experiments/run_foldwise.py --dataset keel/australian --k 5 --lambda 0.1
-```
-
-**Federated correction:**
-```bash
-python experiments/run_federated.py --dataset femnist --clients 100 --alpha 0.9 --gamma 0.05
-```
-
-## Reproducing paper results
-
-Each script under `experiments/` corresponds to an experiment (E1–E6) in the paper. See `configs/` for exact hyperparameters used to produce the reported tables.
+~~~bash
+git clone https://github.com/bukharilab/PIcsC.git
+cd PIcsC
+~~~
 
 ## Citation
 
-If you use this code, please cite:
-
-```bibtex
-@article{khan2026picsc,
-  title   = {PICSC: Correcting Partitioning-Induced Covariate Shift},
-  author  = {Khan, Behraj and Mirza, Behroz and Syed, Tahir},
-  journal = {TBD},
-  year    = {2026}
+~~~bibtex
+@misc{khan2026picsc,
+  title = {PIcsC: Partitioning-Induced Covariate Shift Correction},
+  author = {Khan, Behraj and Mirza, Behroz and Bukhari, Syed Ahmad Chan and Syed, Tahir Qasim},
+  year = {2026},
+  eprint = {2607.25441},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2607.25441},
+  doi = {10.48550/arXiv.2607.25441}
 }
-```
+~~~
 
-## License
+## Contact and release notes
 
-
-
-## Contact
-
-Behraj Khan — behrajkhan@gmail.com
+Behraj Khan — behrajkhan@gmail.com · [Bukhari Lab](https://bukharilab.org/). The paper is a public preprint. No software license is currently specified in this repository; consult the maintainers before redistribution.
