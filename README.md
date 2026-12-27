@@ -3,6 +3,8 @@
 <p align="center"><strong>Behraj Khan · Behroz Mirza · Syed Ahmad Chan Bukhari · Tahir Qasim Syed</strong></p>
 <p align="center"><a href="https://arxiv.org/abs/2607.25441"><img src="https://img.shields.io/badge/arXiv-2607.25441-B31B1B?style=for-the-badge" alt="Paper"></a> <a href="https://arxiv.org/pdf/2607.25441"><img src="https://img.shields.io/badge/Read-PDF-6D67BE?style=for-the-badge" alt="PDF"></a> <a href="https://bukharilab.org/"><img src="https://img.shields.io/badge/Bukhari_Lab-Website-C79A36?style=for-the-badge" alt="Lab"></a></p>
 
+[![Hugging Face interactive project](https://img.shields.io/badge/Hugging_Face-Interactive_Project-FFCC4D?style=for-the-badge)](https://huggingface.co/spaces/BukhariLab/PIcsC)
+
 ## Why partitioning matters
 
 Even when the underlying data population is stationary, splitting it into small training batches, cross-validation folds or decentralized clients can change effective input distributions. PIcsC uses Fisher-information-based regularization to detect and mitigate this mismatch during training, reducing partition-induced degradation without sharing raw data between clients.
